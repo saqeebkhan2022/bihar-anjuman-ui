@@ -34,7 +34,7 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/zakat-calculator" element={<ZakatCalculatorPage />} />
           <Route path="/all-news" element={<NewsPage />} />
-          <Route path="/all-news/:slug" element={<NewsDetail />} />
+          <Route path="/news/:slug" element={<NewsDetail />} />
           <Route path="/events" element={<EventsPage />} />
           <Route path="/events/:id" element={<EventDetail />} />
 
