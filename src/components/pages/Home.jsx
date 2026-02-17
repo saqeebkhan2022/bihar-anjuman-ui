@@ -9,12 +9,14 @@ import WhoWeAre from "./WhoWeAre";
 import ImpactSection from "./ImpactSection";
 import Gallery from "./Gallery";
 import Archives from "./Archives";
+import QuickActions from "./QuickActions";
 
 const Home = () => {
   return (
     <>
       <NotificationBar />
       <Hero />
+      <QuickActions />
       <WhoWeAre />
       <LatestEvents />
       <ImpactSection />

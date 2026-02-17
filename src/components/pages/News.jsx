@@ -83,7 +83,7 @@ const News = () => {
           {newsData.map((news) => (
             <div
               key={news.id}
-              className="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-2xl transition-shadow duration-300 flex flex-col group"
+              className="bg-white rounded-sm overflow-hidden shadow-md hover:shadow-2xl transition-shadow duration-300 flex flex-col group"
             >
               {/* Image Container */}
               <div className="relative h-48 overflow-hidden">
@@ -107,7 +107,7 @@ const News = () => {
                 </p>
                 <div className="mt-auto">
                   <button className="w-full py-2.5 px-4 bg-green-50 border border-green-700 text-green-700 font-bold rounded-lg hover:bg-green-700 hover:text-white transition-all duration-300 text-sm active:scale-95">
-                    Read Article
+                    Read Now
                   </button>
                 </div>
               </div>

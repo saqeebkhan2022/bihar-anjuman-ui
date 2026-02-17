@@ -3,69 +3,120 @@ import { Link } from "react-router-dom";
 import {
   MdNewspaper,
   MdEvent,
-  MdPeople,
-  MdPhotoLibrary,
-  MdTrendingUp,
-  MdAddCircle,
-
+  MdNotificationsActive,
+  MdAssignment,
+  MdAdd,
+  MdLaunch,
+  MdAdminPanelSettings,
 } from "react-icons/md";
 
 const Dashboard = () => {
-  // Mock data for the overview
   const stats = [
+    { label: "Total News", count: "12", icon: <MdNewspaper /> },
+    { label: "Total Events", count: "04", icon: <MdEvent /> },
     {
-      label: "Live News",
-      count: "12",
-      icon: <MdNewspaper />,
-      color: "bg-blue-500",
-    },
-    {
-      label: "Upcoming Events",
-      count: "4",
-      icon: <MdEvent />,
-      color: "bg-green-600",
-    },
-    {
-      label: "Success Stories",
+      label: "Total Notification",
       count: "28",
-      icon: <MdTrendingUp />,
-      color: "bg-purple-600",
+      icon: <MdNotificationsActive />,
+    },
+    { label: "Total Projects", count: "15", icon: <MdAssignment /> },
+    { label: "Total News", count: "12", icon: <MdNewspaper /> },
+    { label: "Total Events", count: "04", icon: <MdEvent /> },
+    {
+      label: "Total Notification",
+      count: "28",
+      icon: <MdNotificationsActive />,
+    },
+    { label: "Total Projects", count: "15", icon: <MdAssignment /> },
+  ];
+
+  const managementLinks = [
+    {
+      to: "/admin/manage-news",
+      title: "Add News",
+      desc: "Post latest updates to homepage",
+      color: "hover:border-green-700",
     },
     {
-      label: "Gallery Photos",
-      count: "85",
-      icon: <MdPhotoLibrary />,
-      color: "bg-yellow-500",
+      to: "/admin/manage-events",
+      title: "Create Event",
+      desc: "Schedule registry and meetings",
+      color: "hover:border-green-700",
+    },
+    {
+      to: "/admin/manage-notifications",
+      title: "Push Notify",
+      desc: "Broadcast system alerts",
+      color: "hover:border-green-700",
+    },
+    {
+      to: "/admin/manage-projects",
+      title: "Project Log",
+      desc: "Track ITI and district works",
+      color: "hover:border-green-700",
+    },
+    {
+      to: "/admin/manage-gallery",
+      title: "Upload Photos",
+      desc: "Update the media vault assets",
+      color: "hover:border-green-700",
+    },
+    {
+      to: "/admin/manage-impact",
+      title: "Update Stats",
+      desc: "Modify live project counters",
+      color: "hover:border-green-700",
+    },
+    {
+      to: "/admin/manage-chapters",
+      title: "Global Chapters",
+      desc: "Manage regional online hubs",
+      color: "hover:border-green-700",
+    },
+    {
+      to: "/admin/manage-settings",
+      title: "Core Settings",
+      desc: "Configure system protocols",
+      color: "hover:border-green-700",
     },
   ];
 
   return (
-    <div className="space-y-8 animate-fadeIn">
-      {/* Welcome Header */}
-      <div>
-        <h1 className="text-3xl font-black text-gray-800">System Overview</h1>
-        <p className="text-gray-500 mt-1">
-          Quick summary of Bihar Anjuman's website content.
-        </p>
+    /* REMOVED min-h-screen to prevent empty bottom space stretching */
+    <div className="p-6 lg:p-10 bg-white">
+      {/* 1. HEADER */}
+      <div className="flex flex-col md:flex-row justify-between items-end border-b-2 border-black pb-8 gap-4">
+        <div className="flex items-center gap-2 text-green-700">
+          <MdAdminPanelSettings size={40} />
+          <h4 className="text-2xl font-black text-gray-900 uppercase tracking-tighter leading-none">
+            System Overview
+          </h4>
+        </div>
+        <div className="text-right">
+          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-none mb-1">
+            System Version
+          </p>
+          <p className="text-sm font-mono font-bold text-black uppercase italic">
+            v1.0.0
+          </p>
+        </div>
       </div>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      {/* 2. STATS GRID - Reduced bottom margin to mb-10 */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-10 mb-10">
         {stats.map((stat, idx) => (
           <div
             key={idx}
-            className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-5 hover:shadow-md transition"
+            className="bg-white p-6 border-2 border-black flex items-center gap-5"
           >
-            <div
-              className={`${stat.color} p-4 rounded-xl text-white text-3xl shadow-lg`}
-            >
+            <div className="bg-green-700 p-3 text-white text-2xl shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
               {stat.icon}
             </div>
             <div>
-              <p className="text-sm font-bold text-gray-400 uppercase tracking-wider">
+              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-none mb-2">
                 {stat.label}
               </p>
-              <h3 className="text-2xl font-black text-gray-800">
+              <h3 className="text-3xl font-black text-black leading-none">
                 {stat.count}
               </h3>
             </div>
@@ -73,81 +124,32 @@ const Dashboard = () => {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Quick Actions */}
-        <div className="lg:col-span-2 bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
-          <h3 className="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
-            <MdAddCircle className="text-green-600" /> Quick Management
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Link
-              to="/admin/manage-news"
-              className="p-4 border-2 border-dashed border-gray-200 rounded-xl hover:border-green-500 hover:bg-green-50 transition group"
-            >
-              <h4 className="font-bold text-gray-700 group-hover:text-green-700">
-                Add News Card
-              </h4>
-              <p className="text-xs text-gray-500">
-                Post latest updates to homepage
-              </p>
-            </Link>
-            <Link
-              to="/admin/manage-events"
-              className="p-4 border-2 border-dashed border-gray-200 rounded-xl hover:border-green-500 hover:bg-green-50 transition group"
-            >
-              <h4 className="font-bold text-gray-700 group-hover:text-green-700">
-                Create Event
-              </h4>
-              <p className="text-xs text-gray-500">
-                Schedule a new community event
-              </p>
-            </Link>
-            <Link
-              to="/admin/manage-gallery"
-              className="p-4 border-2 border-dashed border-gray-200 rounded-xl hover:border-green-500 hover:bg-green-50 transition group"
-            >
-              <h4 className="font-bold text-gray-700 group-hover:text-green-700">
-                Upload Photos
-              </h4>
-              <p className="text-xs text-gray-500">Update the impact gallery</p>
-            </Link>
-            <Link
-              to="/admin/manage-impact"
-              className="p-4 border-2 border-dashed border-gray-200 rounded-xl hover:border-green-500 hover:bg-green-50 transition group"
-            >
-              <h4 className="font-bold text-gray-700 group-hover:text-green-700">
-                Update Stats
-              </h4>
-              <p className="text-xs text-gray-500">Edit the counter numbers</p>
-            </Link>
-          </div>
-        </div>
+      {/* 3. MANAGEMENT GRID - Removed extra wrapping div to prevent space-y-8 artifacts */}
+      <div className="flex items-center gap-2 border-b-2 border-gray-100 pb-4 mb-6">
+        <MdAdd className="text-green-700" size={24} />
+        <h3 className="text-lg font-black text-black uppercase tracking-widest">
+          Standard Dispatch Controls
+        </h3>
+      </div>
 
-        {/* System Info */}
-        <div className="bg-green-900 rounded-2xl p-8 text-white shadow-xl shadow-green-100 flex flex-col justify-center">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 bg-yellow-400 rounded-full flex items-center justify-center text-green-900 font-black">
-              BA
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {managementLinks.map((link, i) => (
+          <Link
+            key={i}
+            to={link.to}
+            className={`p-6 border-2 border-gray-200 h-full flex flex-col justify-between group transition-all bg-gray-50/50 ${link.color} hover:bg-white`}
+          >
+            <div className="flex justify-between items-start">
+              <h4 className="font-black text-black uppercase tracking-tight text-lg leading-none">
+                {link.title}
+              </h4>
+              <MdLaunch className="text-gray-300 group-hover:text-black" />
             </div>
-            <h4 className="font-bold">Bihar Anjuman</h4>
-          </div>
-          <p className="text-sm text-green-100 leading-relaxed opacity-80 mb-6">
-            You are currently using the Administration Portal. Any changes made
-            here will reflect immediately on the live website.
-          </p>
-          <div className="space-y-3">
-            <div className="flex justify-between text-xs border-b border-green-800 pb-2">
-              <span className="opacity-60">Last Sync</span>
-              <span className="font-mono">Today, 09:42 AM</span>
-            </div>
-            <div className="flex justify-between text-xs border-b border-green-800 pb-2">
-              <span className="opacity-60">Server Status</span>
-              <span className="text-yellow-400 font-bold uppercase">
-                Optimal
-              </span>
-            </div>
-          </div>
-        </div>
+            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-4">
+              {link.desc}
+            </p>
+          </Link>
+        ))}
       </div>
     </div>
   );

@@ -104,7 +104,7 @@ const ImpactSection = () => {
       </div>
 
       {/* 100% Donation Policy Footer (Always at the bottom) */}
-      <div className="relative z-10 w-full bg-green-500 py-10 text-center">
+      <div className="relative z-10 w-full bg-green-700 py-10 text-center">
         <div className="max-w-4xl mx-auto px-4">
           <h3 className="text-4xl md:text-5xl font-black text-white uppercase mb-2">
             100% Donation Policy

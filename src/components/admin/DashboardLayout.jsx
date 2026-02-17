@@ -1,19 +1,18 @@
 import React, { useState } from "react";
 import { Link, Outlet, useNavigate, useLocation } from "react-router-dom";
-// Importing specific icons from React Icons
+
 import {
   MdDashboard,
   MdNewspaper,
   MdEvent,
-  MdHistory,
-  MdPhotoLibrary,
-  MdInsights,
   MdLogout,
   MdMenuOpen,
   MdChevronRight,
   MdOpenInNew,
   MdAccountCircle,
+  MdNotificationsActive,
 } from "react-icons/md";
+import { FaImages } from "react-icons/fa";
 
 const DashboardLayout = () => {
   const [isSidebarOpen, setSidebarOpen] = useState(true);
@@ -23,27 +22,22 @@ const DashboardLayout = () => {
   const menuItems = [
     { name: "Overview", icon: <MdDashboard />, path: "/admin/dashboard" },
     { name: "Manage News", icon: <MdNewspaper />, path: "/admin/manage-news" },
-    { name: "Latest Events", icon: <MdEvent />, path: "/admin/manage-events" },
+    { name: "Manage Events", icon: <MdEvent />, path: "/admin/manage-events" },
+
     {
-      name: "Archive/Stories",
-      icon: <MdHistory />,
-      path: "/admin/manage-archives",
-    },
-    {
-      name: "Photo Gallery",
-      icon: <MdPhotoLibrary />,
-      path: "/admin/manage-gallery",
-    },
-    {
-      name: "Impact Stats",
-      icon: <MdInsights />,
-      path: "/admin/manage-impact",
+      name: "Manage Notification",
+      icon: <MdNotificationsActive />,
+      path: "/admin/manage-notification",
     },
   ];
 
   const handleLogout = () => {
     // Logic for logout
     navigate("/login");
+  };
+
+  const handleRedirectSite = () => {
+    window.open("/");
   };
 
   return (
@@ -54,9 +48,11 @@ const DashboardLayout = () => {
       >
         <div className="p-6 flex items-center justify-between border-b border-green-800">
           {isSidebarOpen && (
-            <span className="font-black tracking-tighter text-xl">
-              BA ADMIN
-            </span>
+            <div className="flex flex-col">
+              <span className="font-black tracking-tighter text-2xl leading-none">
+                BA <span className="text-yellow-500">ADMIN</span>
+              </span>
+            </div>
           )}
           <button
             onClick={() => setSidebarOpen(!isSidebarOpen)}
@@ -73,7 +69,7 @@ const DashboardLayout = () => {
               to={item.path}
               className={`flex items-center p-3 rounded-lg transition-all ${
                 location.pathname === item.path
-                  ? "bg-yellow-500 text-green-900 font-bold shadow-lg"
+                  ? "bg-white text-green-900 font-bold shadow-lg"
                   : "hover:bg-green-800 text-green-100"
               }`}
             >
@@ -103,21 +99,19 @@ const DashboardLayout = () => {
       <div className="flex-grow flex flex-col overflow-hidden">
         {/* Top Header */}
         <header className="bg-white h-16 shadow-sm flex items-center justify-between px-8 border-b">
-          <div className="text-sm text-gray-500 font-medium flex items-center gap-2">
-            Status:{" "}
-            <span className="flex items-center gap-1 text-green-600 font-bold">
-              <span className="w-2 h-2 bg-green-600 rounded-full animate-pulse"></span>{" "}
-              Online
+          <div className=" text-gray-500 font-medium flex items-center gap-2">
+            <span className="text-2xl font-black uppercase tracking-tighter leading-none text-green-700 font-bold">
+              Bihar Anjuman Management Portal
             </span>
           </div>
 
           <div className="flex items-center gap-6">
-            <Link
-              to="/"
+            <span
+              onClick={handleRedirectSite}
               className="flex items-center gap-1 text-xs font-bold text-gray-600 hover:text-green-700 transition"
             >
               <MdOpenInNew className="text-lg" /> VIEW SITE
-            </Link>
+            </span>
             <div className="flex items-center gap-2 border-l pl-6">
               <span className="text-sm font-bold text-gray-700 hidden md:block">
                 Admin
@@ -129,7 +123,7 @@ const DashboardLayout = () => {
 
         {/* Content Outlet */}
         <main className="p-8 overflow-y-auto">
-          <div className="max-w-6xl mx-auto">
+          <div className="max-full mx-auto">
             <Outlet />
           </div>
         </main>

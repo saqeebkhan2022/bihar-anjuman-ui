@@ -5,7 +5,7 @@ const HeroSlider = () => {
 
   const slides = [
     {
-      url: "https://images.unsplash.com/photo-1524178232363-1fb28f74b0cd?auto=format&fit=crop&w=1200",
+      url: "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200",
       title: "Empowering the Community",
       text: "Bihar Anjuman: Education, Employment, and Empowerment for all.",
     },

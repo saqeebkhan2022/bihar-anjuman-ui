@@ -19,7 +19,7 @@ const WhoWeAre = () => {
             <div className="absolute -top-4 -left-4 w-24 h-24 bg-yellow-400 rounded-full z-0 opacity-50 animate-pulse"></div>
             <div className="relative z-10 rounded-2xl overflow-hidden shadow-2xl transform hover:rotate-1 transition-transform duration-500">
               <img
-                src="https://images.unsplash.com/photo-1526662092594-e98c1e30ee4f?auto=format&fit=crop&w=800"
+                src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=800"
                 alt="Bihar Anjuman Community"
                 className="w-full h-[450px] object-cover"
               />
