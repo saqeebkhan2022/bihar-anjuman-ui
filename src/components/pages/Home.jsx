@@ -10,17 +10,21 @@ import ImpactSection from "./ImpactSection";
 import Gallery from "./Gallery";
 import Archives from "./Archives";
 import QuickActions from "./QuickActions";
+import NewsLetter from "./NewsLetter";
 
 const Home = () => {
   return (
     <>
       <NotificationBar />
       <Hero />
-      <QuickActions />
-      <WhoWeAre />
-      <LatestEvents />
-      <ImpactSection />
+      <NewsLetter />
+      {/* <QuickActions /> */}
       <News />
+      <LatestEvents />
+      <WhoWeAre />
+
+      <ImpactSection />
+
       <Gallery />
       <Archives />
     </>

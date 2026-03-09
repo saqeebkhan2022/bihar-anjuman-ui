@@ -1,37 +1,43 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { MdLockOutline, MdEmail } from "react-icons/md"; // Added icons for flair
+import { Link, useNavigate, useLocation } from "react-router-dom"; // Removed unused Links
+import { MdLockOutline, MdEmail, MdArrowBack } from "react-icons/md";
 import { toast } from "react-toastify";
+import { useAuth } from "../../context/AuthContext";
 
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleLogin = (e) => {
+  const { handleLogin } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // Redirect back to the page they tried to access, or dashboard
+  const from = location.state?.from?.pathname || "/admin/dashboard";
+
+  const onSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setIsLoading(true);
 
-    // Mock Authentication Logic
-    if (email === "admin@biharanjuman.org" && password === "admin123") {
-      setIsLoading(true);
-      toast.success("Login Successful! Redirecting...");
-
-      // Set a 2-second interval (2000ms) before navigating
-      setTimeout(() => {
-        navigate("/admin/dashboard");
-      }, 2000);
-    } else {
-      toast.error("Authentication Failed");
-      setError("Invalid email or password. Please try again.");
+    try {
+      await handleLogin(email, password);
+      toast.success("Login Successful!");
+      navigate(from, { replace: true });
+    } catch (err) {
+      const message = err?.response?.data?.message || "Authentication Failed";
+      toast.error(message);
+      setError(message);
+    } finally {
+      setIsLoading(false);
     }
   };
 
   return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-200">
+      <div className="max-w-md w-full bg-white shadow-2xl overflow-hidden border border-gray-200">
         {/* Header Section */}
         <div className="bg-green-700 p-8 text-center text-white">
           <Link to="/" className="inline-block mb-2">
@@ -39,22 +45,21 @@ const Login = () => {
               Bihar Anjuman
             </h1>
           </Link>
-          <p className="text-green-100 text-sm font-medium">
-            Administrator Portal Access
+          <p className="text-green-100 text-xs font-bold uppercase tracking-[0.2em]">
+            Administrator Portal
           </p>
         </div>
 
-        {/* Form Section */}
         <div className="p-8">
           {error && (
-            <div className="mb-6 p-3 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm animate-shake">
+            <div className="mb-6 p-3 bg-red-50 border-l-4 border-red-500 text-red-700 text-xs font-bold uppercase">
               {error}
             </div>
           )}
 
-          <form onSubmit={handleLogin} className="space-y-5">
+          <form onSubmit={onSubmit} className="space-y-5">
             <div>
-              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
+              <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">
                 Email Address
               </label>
               <div className="relative">
@@ -64,14 +69,15 @@ const Login = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
+                  disabled={isLoading}
                   placeholder="admin@biharanjuman.org"
-                  className="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition"
+                  className="w-full pl-10 pr-4 py-3 border border-gray-200 focus:border-green-600 outline-none transition disabled:bg-gray-50 font-medium"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
+              <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">
                 Password
               </label>
               <div className="relative">
@@ -81,58 +87,32 @@ const Login = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
+                  disabled={isLoading}
                   placeholder="••••••••"
-                  className="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition"
+                  className="w-full pl-10 pr-4 py-3 border border-gray-200 focus:border-green-600 outline-none transition disabled:bg-gray-50"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-sm">
-              <label className="flex items-center text-gray-600 cursor-pointer">
-                <input
-                  type="checkbox"
-                  className="mr-2 rounded border-gray-300 text-green-600 focus:ring-green-500"
-                />
-                Remember me
-              </label>
-              <Link
-                to="/forgot-password"
-                title="Contact System Admin"
-                className="text-green-700 font-semibold hover:underline"
-              >
-                Forgot Password?
-              </Link>
-            </div>
-
             <button
               type="submit"
-              className="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-3 rounded-lg transition-all transform active:scale-95 shadow-lg shadow-green-200"
+              disabled={isLoading}
+              className="w-full bg-green-700 hover:bg-green-800 text-white font-black uppercase tracking-widest py-4 transition-all transform active:scale-[0.98] shadow-lg disabled:opacity-70 disabled:cursor-not-allowed text-xs"
             >
-              Sign In to Dashboard
+              {isLoading ? "Authenticating..." : "Sign In to Dashboard"}
             </button>
           </form>
 
-          {/* Styled Demo Credentials Box */}
-          <div className="mt-8 p-4 bg-yellow-50 border border-yellow-200 rounded-xl">
-            <h4 className="text-[10px] font-black text-yellow-800 uppercase tracking-widest mb-2">
-              Demo Credentials
-            </h4>
-            <div className="text-xs space-y-1 text-yellow-900 font-mono">
-              <p>
-                <span className="font-bold">Email:</span> admin@biharanjuman.org
-              </p>
-              <p>
-                <span className="font-bold">Pass:</span> admin123
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-6 pt-6 border-t border-gray-100 text-center">
+          {/* Back to Home Button */}
+          <div className="mt-8 pt-6 border-t border-gray-100 flex justify-center">
             <Link
               to="/"
-              className="text-gray-400 text-sm hover:text-green-700 transition flex items-center justify-center gap-2"
+              className="group flex items-center gap-2 text-gray-400 hover:text-green-700 transition-colors"
             >
-              ← Back to Public Website
+              <MdArrowBack className="text-lg group-hover:-translate-x-1 transition-transform" />
+              <span className="text-[10px] font-black uppercase tracking-widest">
+                Back to Home
+              </span>
             </Link>
           </div>
         </div>

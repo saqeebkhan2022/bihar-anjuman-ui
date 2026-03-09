@@ -1,122 +1,200 @@
-import React, { useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import {
   MdArrowBack,
   MdCalendarToday,
   MdPersonOutline,
   MdShare,
+  MdPhotoLibrary,
+  MdClose,
+  MdZoomIn,
 } from "react-icons/md";
+import NewsService from "../../services/NewsService";
 
 const NewsDetail = () => {
   const { slug } = useParams();
+  const [article, setArticle] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  // Scroll to top when article opens
+  // NEW: State for the Lightbox
+  const [selectedImg, setSelectedImg] = useState(null);
+
+  const API_BASE_URL =
+    import.meta.env.VITE_BACKEND_URL?.replace("/api", "") ||
+    "http://localhost:5000";
+
+  const getImages = (imageField) => {
+    try {
+      if (!imageField) return [];
+      const parsed = JSON.parse(imageField);
+      return Array.isArray(parsed) ? parsed : [imageField];
+    } catch (e) {
+      return imageField ? [imageField] : [];
+    }
+  };
+
   useEffect(() => {
+    const fetchArticle = async () => {
+      try {
+        setLoading(true);
+        const response = await NewsService.getNewsBySlug(slug);
+        if (response && response.data) {
+          setArticle(response.data);
+        }
+      } catch (error) {
+        console.error("Fetch Error:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (slug) fetchArticle();
     window.scrollTo(0, 0);
   }, [slug]);
 
-  // Mock Data - In production, fetch this from your Node.js/MongoDB backend
-  const article = {
-    title: "How Zakat Distribution is Changing Lives in Rural Bihar",
-    author: "Bihar Anjuman Team",
-    date: "February 12, 2026",
-    category: "Community Impact",
-    image:
-      "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=1200",
-    content: [
-      "The impact of systematic Zakat distribution cannot be overstated. Over the last quarter, Bihar Anjuman has successfully reached out to villages that were previously inaccessible, providing not just financial aid but a roadmap to self-reliance.",
-      "Our primary focus has been on three pillars: healthcare, basic nutrition, and educational stability for orphans. By utilizing a transparent database-driven approach, we ensure that every rupee reaches those who fulfill the Quranic criteria of the 'needy and the poor'.",
-      "During our recent visit to the Darbhanga district, we met families who have used these funds to start small-scale poultry businesses, effectively moving them from being Zakat recipients to potential Zakat givers in the coming years.",
-      "As we move forward, we invite our global community of donors to review our impact reports. Transparency is the bedrock of our mission, and your continued support is the fuel that keeps this engine of change running.",
-    ],
-  };
+  if (loading)
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="w-12 h-12 border-4 border-green-600 border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    );
+  if (!article)
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center uppercase tracking-widest font-bold text-gray-400">
+        News Not Found
+        <Link to="/news" className="mt-4 text-green-700 underline">
+          Back
+        </Link>
+      </div>
+    );
+
+  const images = getImages(article.image);
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* 1. TOP NAVIGATION BAR */}
-      <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
-        <div className="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
+    <div className="min-h-screen bg-white text-[#1a1a1a] font-serif selection:bg-green-100 relative">
+      {/* --- LIGHTBOX OVERLAY --- */}
+      {selectedImg && (
+        <div
+          className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-sm flex items-center justify-center p-4 md:p-10 cursor-zoom-out"
+          onClick={() => setSelectedImg(null)}
+        >
+          <button className="absolute top-6 right-6 text-white hover:text-green-500 transition-colors">
+            <MdClose size={40} />
+          </button>
+          <img
+            src={selectedImg}
+            className="max-w-full max-h-full object-contain shadow-2xl animate-in zoom-in-95 duration-300"
+            alt="Full view"
+          />
+        </div>
+      )}
+
+      {/* 1. NAVIGATION */}
+      <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-100">
+        <div className="max-w-7xl mx-auto px-5 sm:px-10 h-16 md:h-20 flex items-center justify-between">
           <Link
-            to="/news"
-            className="flex items-center gap-2 text-gray-600 hover:text-green-700 font-bold transition"
+            to="/all-news"
+            className="flex items-center gap-2 text-gray-500 hover:text-green-700 font-sans text-[10px] md:text-xs font-bold uppercase tracking-widest transition"
           >
-            <MdArrowBack /> <span>All News</span>
+            <MdArrowBack size={20} /> <span>Back to all news</span>
           </Link>
-          <button className="p-2 hover:bg-gray-100 rounded-full transition text-gray-500">
-            <MdShare size={20} />
+          <button className="p-2 text-gray-400 hover:text-green-700 transition">
+            <MdShare size={24} />
           </button>
         </div>
       </nav>
 
-      {/* 2. BLOG HEADER SECTION */}
-      <header className="max-w-4xl mx-auto px-6 pt-12 pb-8">
-        <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest">
-          {article.category}
-        </span>
-        <h1 className="text-4xl md:text-6xl font-black text-gray-900 mt-6 leading-tight tracking-tighter">
-          {article.title}
-        </h1>
+      <article className="pb-32">
+        <header className="max-w-5xl mx-auto px-5 sm:px-10 pt-10 md:pt-24 mb-12 text-center">
+          <h1 className="text-3xl md:text-6xl lg:text-[5.5rem] font-black text-gray-900 leading-[1.1] tracking-tighter mb-10">
+            {article.headline}
+          </h1>
+          <div className="flex flex-col md:flex-row justify-center items-center gap-3 md:gap-12 font-sans text-[10px] md:text-sm font-bold text-gray-400 uppercase tracking-widest">
+            <div className="flex items-center gap-2 text-gray-900">
+              <MdPersonOutline className="text-green-600 text-lg" />
+              <span>By Administrator</span>
+            </div>
+            <span className="hidden md:block w-[1px] h-4 bg-gray-200"></span>
+            <div className="flex items-center gap-2">
+              <MdCalendarToday className="text-green-600" />
+              <span>
+                {new Date(article.created_at).toLocaleDateString("en-US", {
+                  month: "long",
+                  day: "numeric",
+                  year: "numeric",
+                })}
+              </span>
+            </div>
+          </div>
+        </header>
 
-        <div className="flex flex-wrap items-center gap-6 mt-8 text-gray-500 text-sm border-b border-gray-100 pb-8">
-          <div className="flex items-center gap-2">
-            <MdPersonOutline className="text-green-600 text-lg" />
-            <span className="font-bold text-gray-700">{article.author}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <MdCalendarToday className="text-green-600" />
-            <span>{article.date}</span>
-          </div>
+        {/* 3. MULTI-IMAGE DISPLAY WITH CLICK TO VIEW */}
+        <div className="max-w-5xl mx-auto px-5 sm:px-10 mb-16 md:mb-20">
+          {images.length > 0 && (
+            <div className="flex flex-col gap-4">
+              {/* Featured Image */}
+              <div
+                className="relative overflow-hidden border border-gray-100 shadow-xl group cursor-zoom-in"
+                onClick={() =>
+                  setSelectedImg(`${API_BASE_URL}/uploads/${images[0]}`)
+                }
+              >
+                <img
+                  src={`${API_BASE_URL}/uploads/${images[0]}`}
+                  className="w-full h-auto block object-cover max-h-[450px] md:max-h-[700px] transition-transform duration-700 group-hover:scale-[1.02]"
+                  alt={article.headline}
+                />
+                <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                  <div className="bg-white/90 p-3 rounded-full shadow-xl">
+                    <MdZoomIn size={30} className="text-green-700" />
+                  </div>
+                </div>
+                {images.length > 1 && (
+                  <div className="absolute bottom-4 right-4 bg-black/80 text-white px-3 py-1.5 flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest backdrop-blur-sm">
+                    <MdPhotoLibrary className="text-green-500" />{" "}
+                    {images.length} Images
+                  </div>
+                )}
+              </div>
+
+              {/* Secondary Grid */}
+              {images.length > 1 && (
+                <div
+                  className={`grid gap-4 ${images.length === 2 ? "grid-cols-1" : "grid-cols-2"}`}
+                >
+                  {images.slice(1).map((img, idx) => (
+                    <div
+                      key={idx}
+                      className="relative overflow-hidden border border-gray-100 shadow-md group cursor-zoom-in"
+                      onClick={() =>
+                        setSelectedImg(`${API_BASE_URL}/uploads/${img}`)
+                      }
+                    >
+                      <img
+                        src={`${API_BASE_URL}/uploads/${img}`}
+                        className="w-full h-[250px] md:h-[400px] object-cover transition-transform duration-700 group-hover:scale-105"
+                        alt={`Supporting asset ${idx + 1}`}
+                      />
+                      <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <MdZoomIn
+                          size={40}
+                          className="text-white drop-shadow-lg"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
-      </header>
 
-      {/* 3. MAIN FEATURED IMAGE */}
-      <div className="max-w-5xl mx-auto px-0 md:px-6">
-        <img
-          src={article.image}
-          alt={article.title}
-          className="w-full h-[400px] md:h-[600px] object-cover md:rounded-3xl shadow-2xl"
-        />
-      </div>
-
-      {/* 4. ARTICLE CONTENT */}
-      <main className="max-w-3xl mx-auto px-6 py-16">
-        <article className="prose prose-lg prose-green max-w-none">
-          {article.content.map((paragraph, index) => (
-            <p
-              key={index}
-              className="text-gray-700 text-xl leading-relaxed mb-8 font-serif"
-            >
-              {paragraph}
-            </p>
-          ))}
-
-          {/* A styled pull-quote for blog effect */}
-          <div className="my-12 p-8 border-l-4 border-green-600 bg-gray-50 rounded-r-2xl">
-            <p className="text-2xl font-medium italic text-gray-800 leading-snug">
-              "Our mission is to bridge the gap between those who have the will
-              to give and those who have the right to receive."
-            </p>
-          </div>
-
-          <p className="text-gray-700 text-xl leading-relaxed font-serif">
-            Join us in our upcoming events as we expand our outreach to more
-            districts across the state. Together, we can make poverty a history
-            in our community.
-          </p>
-        </article>
-
-        {/* TAGS SECTION */}
-        <div className="mt-16 pt-8 border-t border-gray-100 flex gap-2">
-          {["Zakat", "Bihar", "Charity", "Empowerment"].map((tag) => (
-            <span
-              key={tag}
-              className="text-xs font-bold text-gray-400 bg-gray-100 px-3 py-1 rounded-md"
-            >
-              #{tag}
-            </span>
-          ))}
-        </div>
-      </main>
+        <main className="max-w-4xl mx-auto px-5 sm:px-10">
+          <div
+            className="prose prose-sm sm:prose-base md:prose-xl lg:prose-2xl max-w-none prose-p:text-gray-800 prose-headings:font-black prose-blockquote:border-green-600 prose-blockquote:bg-gray-50"
+            dangerouslySetInnerHTML={{ __html: article.content || "" }}
+          />
+        </main>
+      </article>
     </div>
   );
 };

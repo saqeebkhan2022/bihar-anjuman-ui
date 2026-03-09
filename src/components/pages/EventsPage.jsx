@@ -1,116 +1,69 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { MdSearch, MdLocationOn, MdAccessTime, MdLaunch } from "react-icons/md";
-
-// Note: Export this data so you can import it in the Detail page too
-export const allEvents = [
-  {
-    id: 1,
-    date: "2026-02-22",
-    title: "Annual Scholarship Distribution",
-    location: "Patna, Bihar",
-    time: "10:30 AM",
-    description:
-      "Honoring 100+ students with the BANEE merit-based scholarships.",
-    eventType: "Offline",
-    status: "Published",
-    isTopNews: true,
-  },
-  {
-    id: 2,
-    date: "2026-03-05",
-    title: "Global Chapter Online Meet",
-    location: "Zoom (Online)",
-    time: "08:00 PM IST",
-    description:
-      "Discussing vision 2027 and expansion of ITI projects across districts.",
-    eventType: "Online",
-    status: "Published",
-    zoomLink: "https://zoom.us/j/example-meeting-id",
-    isTopNews: false,
-  },
-  {
-    id: 3,
-    date: "2026-03-12",
-    title: "Health Camp: Muzaffarpur",
-    location: "Rahbar School Campus",
-    time: "09:00 AM",
-    description:
-      "Providing free medical checkups and medicines to community members.",
-    eventType: "Offline",
-    status: "Published",
-    zoomLink: "https://meet.google.com/abc-defg-hij",
-    isTopNews: false,
-  },
-  {
-    id: 4,
-    date: "2026-03-28",
-    title: "Anti-Dowry Youth Seminar",
-    location: "Aligarh, UP",
-    time: "02:00 PM",
-    description:
-      "An interactive session with university students on social reform.",
-    eventType: "Offline",
-    status: "Published",
-    isTopNews: false,
-  },
-  {
-    id: 1,
-    date: "2026-02-22",
-    title: "Annual Scholarship Distribution",
-    location: "Patna, Bihar",
-    time: "10:30 AM",
-    description:
-      "Honoring 100+ students with the BANEE merit-based scholarships.",
-    eventType: "Offline",
-    status: "Published",
-    isTopNews: true,
-  },
-  {
-    id: 2,
-    date: "2026-03-05",
-    title: "Global Chapter Online Meet",
-    location: "Zoom (Online)",
-    time: "08:00 PM IST",
-    description:
-      "Discussing vision 2027 and expansion of ITI projects across districts.",
-    eventType: "Online",
-    status: "Published",
-    zoomLink: "https://zoom.us/j/example-meeting-id",
-    isTopNews: false,
-  },
-  {
-    id: 3,
-    date: "2026-03-12",
-    title: "Health Camp: Muzaffarpur",
-    location: "Rahbar School Campus",
-    time: "09:00 AM",
-    description:
-      "Providing free medical checkups and medicines to community members.",
-    eventType: "Offline",
-    status: "Published",
-    zoomLink: "https://meet.google.com/abc-defg-hij",
-    isTopNews: false,
-  },
-  {
-    id: 4,
-    date: "2026-03-28",
-    title: "Anti-Dowry Youth Seminar",
-    location: "Aligarh, UP",
-    time: "02:00 PM",
-    description:
-      "An interactive session with university students on social reform.",
-    eventType: "Offline",
-    status: "Published",
-    isTopNews: false,
-  },
-];
+import EventService from "../../services/EventService";
 
 const EventsPage = () => {
+  const [eventList, setEventList] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const observer = useRef();
 
-  const filteredEvents = allEvents.filter((event) =>
-    event.title.toLowerCase().includes(searchTerm.toLowerCase()),
+  const fetchEvents = useCallback(
+    async (isNewSearch = false) => {
+      try {
+        setLoading(true);
+        const currentPage = isNewSearch ? 1 : page;
+        const response = await EventService.getAllEvents({
+          page: currentPage,
+          limit: 8,
+          search: searchTerm,
+          status: "PUBLISHED",
+        });
+
+        if (response?.data) {
+          setEventList((prev) =>
+            isNewSearch ? response.data : [...prev, ...response.data],
+          );
+          setHasMore(response.data.length === 8);
+        }
+      } catch (error) {
+        console.error("Error fetching events:", error);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [searchTerm, page],
+  );
+
+  // Search Debounce Logic (matches News)
+  useEffect(() => {
+    const delayDebounce = setTimeout(() => {
+      setPage(1);
+      fetchEvents(true);
+    }, 500);
+    return () => clearTimeout(delayDebounce);
+  }, [searchTerm, fetchEvents]);
+
+  useEffect(() => {
+    if (page > 1) fetchEvents();
+  }, [page, fetchEvents]);
+
+  // Infinite Scroll Observer
+  const lastElementRef = useCallback(
+    (node) => {
+      if (loading) return;
+      if (observer.current) observer.current.disconnect();
+      observer.current = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting && hasMore) {
+          setPage((prev) => prev + 1);
+        }
+      });
+      if (node) observer.current.observe(node);
+    },
+    [loading, hasMore],
   );
 
   return (
@@ -125,7 +78,8 @@ const EventsPage = () => {
             <input
               type="text"
               placeholder="Search events..."
-              className="w-full pl-12 pr-4 py-4 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-green-500"
+              className="w-full pl-12 pr-4 py-4 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-green-500 font-bold uppercase text-xs tracking-widest"
+              value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
@@ -133,11 +87,10 @@ const EventsPage = () => {
       </header>
 
       <main className="max-w-7xl mx-auto px-6 mt-12">
-        {/* BIG FONT CARD GRID */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {filteredEvents.map((event) => {
-            const dateObj = new Date(event.date);
-            const day = dateObj.getDate();
+          {eventList.map((event, index) => {
+            const dateObj = new Date(event.event_date);
+            const day = dateObj.getDate().toString().padStart(2, "0");
             const month = dateObj
               .toLocaleString("default", { month: "short" })
               .toUpperCase();
@@ -145,13 +98,14 @@ const EventsPage = () => {
             return (
               <Link
                 key={event.id}
+                ref={eventList.length === index + 1 ? lastElementRef : null}
                 to={`/events/${event.id}`}
                 className="group bg-white p-8 border border-gray-100 h-full flex flex-col justify-between hover:border-green-600 transition-all duration-300 shadow-sm hover:shadow-xl"
               >
                 <div>
                   <div className="flex justify-between items-start mb-6">
                     <div className="flex flex-col">
-                      <span className="text-4xl font-black text-gray-900 leading-none tracking-tighter">
+                      <span className="text-4xl font-black text-gray-900 leading-none tracking-tighter italic">
                         {day}
                       </span>
                       <span className="text-xs font-black text-green-600 uppercase tracking-[0.2em] mt-1">
@@ -161,12 +115,11 @@ const EventsPage = () => {
                     <MdLaunch className="text-gray-200 text-2xl group-hover:text-green-600 transition-colors" />
                   </div>
 
-                  {/* BIG FONT TITLE */}
                   <h3 className="text-xl font-black text-gray-900 uppercase tracking-tight mb-3 leading-[1.1] group-hover:text-green-700 transition-colors">
                     {event.title}
                   </h3>
 
-                  <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-8 leading-relaxed">
+                  <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-8 leading-relaxed line-clamp-3">
                     {event.description}
                   </p>
                 </div>
@@ -178,7 +131,7 @@ const EventsPage = () => {
                   </div>
                   <div className="flex items-center gap-3 text-[11px] font-black text-gray-600 uppercase tracking-widest">
                     <MdAccessTime className="text-green-600 text-lg" />
-                    {event.time}
+                    {event.event_time}
                   </div>
                 </div>
               </Link>
@@ -186,6 +139,12 @@ const EventsPage = () => {
           })}
         </div>
       </main>
+
+      {loading && (
+        <div className="flex justify-center py-20">
+          <div className="w-10 h-10 border-4 border-green-600 border-t-transparent rounded-full animate-spin"></div>
+        </div>
+      )}
     </div>
   );
 };

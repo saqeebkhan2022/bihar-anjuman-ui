@@ -122,9 +122,15 @@ const ManageNotification = () => {
       {/* CORPORATE HEADER - MATCHES NEWS UI */}
       <div className="flex flex-col md:flex-row justify-between items-end border-b-2 border-black pb-8 gap-4">
         <div>
-          <div className="flex items-center gap-2 text-green-700 mb-1">
+          {/* <div className="flex items-center gap-2 text-green-700 mb-1">
             <MdNotificationsActive size={40} />
             <h4 className="text-2xl font-black text-gray-900 uppercase tracking-tighter leading-none">
+              Notification Management
+            </h4>
+          </div> */}
+          <div className="flex items-center gap-2 text-green-700">
+            <MdNotificationsActive size={40} />
+            <h4 className="text-2xl font-black uppercase tracking-tight">
               Notification Management
             </h4>
           </div>

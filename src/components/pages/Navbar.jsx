@@ -11,36 +11,9 @@ const navData = [
       { name: "Objectives", path: "/about/objectives" },
       { name: "Rahbar-NGO", path: "/about/rahbar" },
       { name: "Chapters", path: "/about/chapters" },
-      { name: "BAJEE", path: "/about/bajee" },
-      { name: "BASIL", path: "/about/basil" },
     ],
   },
-  {
-    title: "BaKhabar",
-    type: "dropdown",
-    links: [
-      { name: "Current Issue", path: "/bakhabar/latest" },
-      { name: "Call for Articles", path: "/bakhabar/call" },
-      { name: "Article Guidelines", path: "/bakhabar/guidelines" },
-    ],
-  },
-  {
-    title: "Scholarship",
-    type: "dropdown",
-    links: [
-      { name: "BANEE Scholarship", path: "/scholarship/banee" },
-      { name: "More Scholarships", path: "/scholarship/more" },
-    ],
-  },
-  {
-    title: "Matrimonial",
-    type: "dropdown",
-    links: [
-      { name: "SABA: View Profiles", path: "/matrimonial/view" },
-      { name: "Submit New Entry", path: "/matrimonial/new" },
-      { name: "Marriage Articles", path: "/matrimonial/articles" },
-    ],
-  },
+
   {
     title: "Projects",
     type: "dropdown",
@@ -49,6 +22,11 @@ const navData = [
       { name: "RAHBAR-e-Banaat School", path: "/projects/school" },
       { name: "ITI in Districts", path: "/projects/iti" },
       { name: "Coaching Centres", path: "/projects/coaching" },
+      { name: "Sponsorship", path: "/projects/sponsorship" },
+      {
+        name: "Rahbar Career Academy",
+        path: "/projects/rahbar-career-acemedy",
+      },
     ],
   },
   {
@@ -57,21 +35,23 @@ const navData = [
     links: [
       { name: "Islamic Resources", path: "/resources/islamic" },
       { name: "Educational Resources", path: "/resources/education" },
-      { name: "Job Hunt", path: "/resources/jobs" },
-      { name: "Anti-Dowry", path: "/resources/anti-dowry" },
+      { name: "Video Library", path: "/resources/video-library" },
     ],
   },
   {
     title: "Lend a Hand",
     type: "dropdown",
     links: [
-      { name: "Islamic Resources", path: "/resources/islamic" },
-      { name: "Educational Resources", path: "/resources/education" },
-      { name: "Job Hunt", path: "/resources/jobs" },
-      { name: "Anti-Dowry", path: "/resources/anti-dowry" },
+      { name: "What You Can Do", path: "/resources/what-you-can-do" },
+      { name: "Join BA Campaign", path: "/resources/join-ba-campaign" },
+      { name: "Join Rahbar", path: "/resources/join-rahbar" },
+      { name: "Sponsor a Student", path: "/resources/sponsor-student" },
+      { name: "Sponsor a Teacher", path: "/resources/sponsor-teacher" },
     ],
   },
-  { title: "Video Library", path: "/videos", type: "link" },
+  { title: "Gallery", path: "/gallery", type: "link" },
+  { title: "Posts", path: "/posts", type: "link" },
+  { title: "Contact Us", path: "/contact-us", type: "link" },
 ];
 
 const Navbar = () => {

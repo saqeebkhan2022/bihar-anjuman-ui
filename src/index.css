@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+:root {
+  --toastify-color-success: #086e2d; /* Success: Green-700 */
+  --toastify-color-warning: #eab308; /* Warning: Yellow-500 */
+  --toastify-color-error: #b91c1c; /* Error: Red-700 */
+}
 @keyframes marquee {
   0% {
     transform: translateX(0);
